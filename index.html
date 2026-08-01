@@ -81,6 +81,15 @@
   .letter-body p:first-child{font-family:var(--serif);font-style:italic;font-weight:500;font-size:1.15rem;}
   .letter-sign{font-family:var(--hand);font-weight:600;font-size:1.7rem;color:var(--rose-deep);text-align:right;margin-top:16px;}
 
+  /* love you 3000 */
+  .loveyou-block{margin-top:30px;position:relative;display:flex;justify-content:center;}
+  .loveyou-glow{position:absolute;inset:-28px;border-radius:50%;background:radial-gradient(circle,var(--blush) 0%,transparent 70%);opacity:0;}
+  .loveyou-block.show .loveyou-glow{animation:loveyouPulse 1.8s ease-in-out infinite;}
+  @keyframes loveyouPulse{0%,100%{opacity:.45;transform:scale(1);}50%{opacity:.9;transform:scale(1.1);}}
+  .loveyou-text{position:relative;z-index:1;font-family:var(--serif);font-style:italic;font-weight:700;font-size:clamp(1.5rem,6vw,2.1rem);color:var(--rose-deep);opacity:0;transform:scale(.75);transition:opacity .5s ease, transform .5s cubic-bezier(.34,1.56,.64,1);}
+  .loveyou-block.show .loveyou-text{opacity:1;transform:scale(1);}
+  #loveyou-counter{font-variant-numeric:tabular-nums;}
+
   /* gallery */
   #screen-gallery{padding-left:0;padding-right:0;}
   .gallery-title{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(1.5rem,5vw,2rem);margin-bottom:6px;padding:0 6vw;}
@@ -127,7 +136,7 @@
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;}
     .screen{transition-duration:.25s;}
     #btn-dodge{transition:none;}
-    .conf-line, .conf-photo, .polaroid{transition-duration:.2s;}
+    .conf-line, .conf-photo, .polaroid, .loveyou-text{transition-duration:.2s;}
   }
 
   /* distance letter + confession */
@@ -271,6 +280,10 @@
       </div>
       <p class="letter-sign">Prathap</p>
     </div>
+    <div class="loveyou-block" id="loveyou-block">
+      <div class="loveyou-glow"></div>
+      <p class="loveyou-text">I love you <span id="loveyou-counter">0</span>.</p>
+    </div>
   </section>
 
 </div>
@@ -385,6 +398,32 @@ function goTo(name){
   }
   if (name === 'confession') revealConfession();
   if (name === 'gallery') revealGallery();
+  if (name === 'distance') revealLoveYou();
+}
+
+let loveYouRevealed = false;
+function revealLoveYou(){
+  if (loveYouRevealed) return;
+  loveYouRevealed = true;
+  const block = document.getElementById('loveyou-block');
+  const counterEl = document.getElementById('loveyou-counter');
+  setTimeout(() => {
+    block.classList.add('show');
+    if (reducedMotion){
+      counterEl.textContent = '3000';
+      return;
+    }
+    const duration = 1300;
+    const start = performance.now();
+    function tick(now){
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      counterEl.textContent = Math.round(eased * 3000);
+      if (p < 1) requestAnimationFrame(tick);
+      else counterEl.textContent = '3000';
+    }
+    requestAnimationFrame(tick);
+  }, 500);
 }
 
 let galleryRevealed = false;
